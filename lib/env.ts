@@ -3,6 +3,19 @@ import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
+const isBuild = process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
+
+/**
+ * Fallback dummy khusus fase build.
+ * Tujuannya supaya `next build` bisa lolos walau env belum diisi.
+ * Nilai-nilai ini TIDAK dipakai di runtime production — kalau env kosong
+ * saat runtime, aplikasi tetap akan error saat dipanggil (sesuai harapan).
+ */
+function buildFallback(value: string | undefined, dummy: string): string | undefined {
+  if (isBuild) return value && value.length > 0 ? value : dummy;
+  return value;
+}
+
 /**
  * Fail-fast environment validation.
  * Server variables are never exposed to the client; only NEXT_PUBLIC_* are.
@@ -41,27 +54,51 @@ export const env = createEnv({
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
 
-    NEXTAUTH_URL: process.env.NEXTAUTH_URL,
-    NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    OWNER_EMAIL: process.env.OWNER_EMAIL,
+    NEXTAUTH_URL: buildFallback(process.env.NEXTAUTH_URL, "https://build.local"),
+    NEXTAUTH_SECRET: buildFallback(
+      process.env.NEXTAUTH_SECRET,
+      "build-time-dummy-secret-minimal-32-characters",
+    ),
+    GOOGLE_CLIENT_ID: buildFallback(process.env.GOOGLE_CLIENT_ID, "build-dummy-google-id"),
+    GOOGLE_CLIENT_SECRET: buildFallback(process.env.GOOGLE_CLIENT_SECRET, "build-dummy-google-secret"),
+    OWNER_EMAIL: buildFallback(process.env.OWNER_EMAIL, "build@build.local"),
 
-    UPSTASH_REDIS_REST_URL_1: process.env.UPSTASH_REDIS_REST_URL_1,
-    UPSTASH_REDIS_REST_TOKEN_1: process.env.UPSTASH_REDIS_REST_TOKEN_1,
-    UPSTASH_REDIS_REST_URL_2: process.env.UPSTASH_REDIS_REST_URL_2,
-    UPSTASH_REDIS_REST_TOKEN_2: process.env.UPSTASH_REDIS_REST_TOKEN_2,
+    UPSTASH_REDIS_REST_URL_1: buildFallback(
+      process.env.UPSTASH_REDIS_REST_URL_1,
+      "https://build-redis-1.local",
+    ),
+    UPSTASH_REDIS_REST_TOKEN_1: buildFallback(
+      process.env.UPSTASH_REDIS_REST_TOKEN_1,
+      "build-dummy-token-1",
+    ),
+    UPSTASH_REDIS_REST_URL_2: buildFallback(
+      process.env.UPSTASH_REDIS_REST_URL_2,
+      "https://build-redis-2.local",
+    ),
+    UPSTASH_REDIS_REST_TOKEN_2: buildFallback(
+      process.env.UPSTASH_REDIS_REST_TOKEN_2,
+      "build-dummy-token-2",
+    ),
 
-    NEOXR_BASE_URL: process.env.NEOXR_BASE_URL,
-    NEOXR_API_KEY: process.env.NEOXR_API_KEY,
+    NEOXR_BASE_URL: buildFallback(process.env.NEOXR_BASE_URL, "https://build-neoxr.local"),
+    NEOXR_API_KEY: buildFallback(process.env.NEOXR_API_KEY, "build-dummy-neoxr-key"),
 
-    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
-    TELEGRAM_OWNER_ID: process.env.TELEGRAM_OWNER_ID,
+    TELEGRAM_BOT_TOKEN: buildFallback(process.env.TELEGRAM_BOT_TOKEN, "build-dummy-telegram-token"),
+    TELEGRAM_OWNER_ID: buildFallback(process.env.TELEGRAM_OWNER_ID, "0"),
 
-    NEXT_PUBLIC_QRIS_IMAGE_URL: process.env.NEXT_PUBLIC_QRIS_IMAGE_URL,
-    NEXT_PUBLIC_MERCHANT_NAME: process.env.NEXT_PUBLIC_MERCHANT_NAME,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_QRIS_IMAGE_URL: buildFallback(
+      process.env.NEXT_PUBLIC_QRIS_IMAGE_URL,
+      "https://build-qris.local/qris.png",
+    ),
+    NEXT_PUBLIC_MERCHANT_NAME: buildFallback(
+      process.env.NEXT_PUBLIC_MERCHANT_NAME,
+      "Build Merchant",
+    ),
+    NEXT_PUBLIC_SITE_URL: buildFallback(
+      process.env.NEXT_PUBLIC_SITE_URL,
+      "https://build.local",
+    ),
   },
   emptyStringAsUndefined: true,
-  skipValidation: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
+  skipValidation: isBuild,
 });
