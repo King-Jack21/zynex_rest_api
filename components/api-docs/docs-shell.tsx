@@ -1,10 +1,10 @@
 // components/api-docs/docs-shell.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { BookOpen, Search, X, Folder, FolderOpen } from "lucide-react";
-import { endpointCategories, searchEndpoints } from "@/config/endpoints";
+import { BookOpen, Search, X, Folder, ArrowLeft } from "lucide-react";
+import { searchEndpoints } from "@/config/endpoints";
 import type { ApiEndpoint } from "@/types";
 import { EndpointCard } from "./endpoint-card";
 import { cn } from "@/lib/utils";
@@ -17,12 +17,11 @@ interface DocsShellProps {
 export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
   const params = useSearchParams();
   const [query, setQuery] = useState(params.get("q") ?? "");
-  const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
+  const [activeFolder, setActiveFolder] = useState<string | null>(null);
 
   // Kelompokin endpoint berdasarkan kategori
   const groupedEndpoints = useMemo(() => {
     let list = searchEndpoints(query);
-    
     const groups: Record<string, { label: string; slug: string; items: ApiEndpoint[] }> = {};
     
     for (const ep of list) {
@@ -35,19 +34,26 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
       }
       groups[ep.categorySlug].items.push(ep);
     }
-    
     return Object.values(groups);
   }, [query]);
 
-  const toggleFolder = (slug: string) => {
-    setOpenFolders((prev) => ({
-      ...prev,
-      [slug]: !prev[slug],
-    }));
-  };
+  // Kalo lagi nyari, matiin folder aktif biar hasil search langsung keliatan semua
+  useEffect(() => {
+    if (query.length > 0) setActiveFolder(null);
+  }, [query]);
 
-  // Kalo ada query search, paksa semua folder kebuka
-  const isSearching = query.length > 0;
+  // Endpoint yang bakal ditampilin di atas
+  const activeEndpoints = useMemo(() => {
+    if (activeFolder) {
+      const folder = groupedEndpoints.find((f) => f.slug === activeFolder);
+      return folder ? folder.items : [];
+    }
+    if (query.length > 0) {
+      // Kalo gak milih folder tapi lagi nyari, tampilin semua hasil search
+      return groupedEndpoints.flatMap((f) => f.items);
+    }
+    return [];
+  }, [activeFolder, groupedEndpoints, query]);
 
   return (
     <div className="space-y-6">
@@ -79,11 +85,73 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
         </div>
       </div>
 
-      {groupedEndpoints.length === 0 ? (
-        <div className="flex flex-col items-center border-2 border-ink bg-white px-4 py-16 text-center shadow-neo">
+      {/* PANEL ATAS: Tempat Endpoint Muncul */}
+      {(activeFolder || query.length > 0) && (
+        <div className="space-y-4 border-2 border-ink bg-canvas p-4 shadow-neo">
+          <div className="flex items-center justify-between border-b-2 border-ink pb-2">
+            <h2 className="font-display text-xl font-black uppercase">
+              {activeFolder 
+                ? `Folder: ${groupedEndpoints.find(f => f.slug === activeFolder)?.label}` 
+                : "Hasil Pencarian"}
+            </h2>
+            {activeFolder && (
+              <button
+                onClick={() => setActiveFolder(null)}
+                className="btn-neo flex items-center gap-1 bg-white px-3 py-1.5 text-xs shadow-neo-sm"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Kembali
+              </button>
+            )}
+          </div>
+          
+          {activeEndpoints.length === 0 ? (
+            <div className="flex flex-col items-center py-10 text-center">
+              <BookOpen className="h-8 w-8 text-muted" />
+              <p className="mt-2 text-sm font-bold">Tidak ada endpoint.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {activeEndpoints.map((endpoint) => (
+                <EndpointCard key={endpoint.id} endpoint={endpoint} apiKey={apiKey} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PANEL BAWAH: Grid Folder Persegi */}
+      {/* Sembunyiin folder kalo user lagi nyari biar fokus ke hasil */}
+      {query.length === 0 && (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {groupedEndpoints.map((group) => {
+            const isActive = activeFolder === group.slug;
+            return (
+              <button
+                key={group.slug}
+                onClick={() => setActiveFolder(isActive ? null : group.slug)}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-2 border-2 border-ink p-4 text-center transition-all aspect-square shadow-neo hover:-translate-y-1 hover:shadow-neo-lg",
+                  isActive ? "bg-accent-yellow" : "bg-white hover:bg-accent-yellow"
+                )}
+              >
+                <Folder className={cn("h-8 w-8", isActive ? "text-ink" : "text-muted")} />
+                <h3 className="font-heading text-xs font-black uppercase leading-tight tracking-wider text-ink">
+                  {group.label}
+                </h3>
+                <span className="border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold shadow-neo-sm">
+                  {group.items.length} API
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Kalo kosong sama sekali (gak ada folder & gak ada hasil search) */}
+      {groupedEndpoints.length === 0 && query.length > 0 && (
+         <div className="flex flex-col items-center border-2 border-ink bg-white px-4 py-16 text-center shadow-neo">
           <BookOpen className="h-10 w-10 text-muted" strokeWidth={1.5} />
           <p className="mt-4 font-heading text-lg font-bold">Tidak ada endpoint yang cocok</p>
-          <p className="mt-1 max-w-xs text-sm text-muted">Coba kata kunci lain.</p>
           <button
             type="button"
             onClick={() => setQuery("")}
@@ -92,55 +160,7 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
             Reset Pencarian
           </button>
         </div>
-      ) : (
-        /* DISINI PERUBAHANNYA: grid-cols-1 di HP, grid-cols-2 di desktop */
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 items-start">
-          {groupedEndpoints.map((group) => {
-            const isOpen = isSearching || openFolders[group.slug];
-            return (
-              <div key={group.slug} className="border-2 border-ink bg-white shadow-neo overflow-hidden flex flex-col">
-                {/* Tombol Folder Header */}
-                <button
-                  type="button"
-                  onClick={() => toggleFolder(group.slug)}
-                  className={cn(
-                    "flex w-full items-center justify-between border-b-2 border-ink px-4 py-4 text-left transition-colors",
-                    isOpen ? "bg-accent-yellow" : "bg-canvas hover:bg-accent-yellow"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    {isOpen ? (
-                      <FolderOpen className="h-6 w-6 text-ink" />
-                    ) : (
-                      <Folder className="h-6 w-6 text-ink" />
-                    )}
-                    <h2 className="font-heading text-base font-black tracking-wide text-ink uppercase">
-                      {group.label}
-                    </h2>
-                    <span className="border-2 border-ink bg-white px-2 py-0.5 font-mono text-xs font-bold text-ink">
-                      {group.items.length}
-                    </span>
-                  </div>
-                  <div className={cn("border-2 border-ink bg-white p-1 shadow-neo-sm transition-transform", isOpen && "rotate-180")}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="m6 9 6 6 6-6"/>
-                    </svg>
-                  </div>
-                </button>
-
-                {/* List Endpoint di dalam Folder */}
-                {isOpen && (
-                  <div className="p-4 space-y-4 bg-white flex-1">
-                    {group.items.map((endpoint) => (
-                      <EndpointCard key={endpoint.id} endpoint={endpoint} apiKey={apiKey} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
       )}
     </div>
   );
-      }
+}
