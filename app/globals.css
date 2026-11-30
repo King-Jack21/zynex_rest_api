@@ -9,6 +9,7 @@
 
   body {
     @apply bg-canvas font-sans text-ink;
+    /* Background grid halus biar berasa blueprint */
     background-image: 
       linear-gradient(to right, rgba(10, 10, 10, 0.05) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(10, 10, 10, 0.05) 1px, transparent 1px);
@@ -59,35 +60,45 @@
   }
 
   /* =========================================
-     NEO-BRUTALISM DASHBOARD OVERRIDES
+     NEO-BRUTALISM DASHBOARD COMPONENTS OVERRIDE
      ========================================= */
   
-  /* Force every top-level card inside the dashboard to have neo styles */
-  .dashboard-neo-wrapper > div > .card-neo,
-  .dashboard-neo-wrapper .grid > div > div,
-  .dashboard-neo-wrapper .grid > div > div > div {
-    /* We use direct child selectors to avoid breaking nested layouts */
-  }
-
-  .dashboard-neo-wrapper .border,
-  .dashboard-neo-wrapper .border-line,
-  .dashboard-neo-wrapper .border-b {
-    @apply border-ink;
-  }
-
-  /* Target component wrappers directly */
+  /* 1. Paksa card putih di dalam dashboard punya border tebel & shadow */
   .dashboard-neo-wrapper .bg-white {
-    @apply border-2 border-ink shadow-neo rounded-sm;
+    @apply border-2 border-ink shadow-neo;
   }
 
-  .dashboard-neo-wrapper .bg-canvas {
-    @apply bg-white;
+  /* 2. Rombak StatBlocks. Asumsi lu pake grid/table bawaan. 
+        Kita paksa jadi 2 kolom grid dengan jarak, bukan nempel. */
+  .dashboard-neo-wrapper .grid {
+    gap: 1.5rem !important;
+  }
+  
+  /* 3. Rapihin header di dalam card biar gak nempel ke pinggir */
+  .dashboard-neo-wrapper .border-b {
+    border-bottom-width: 2px !important;
+    border-color: #0A0A0A !important;
+    background-color: #FAFAFA !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
   }
 
-  /* Specific fix for the chart and activity components */
-  .dashboard-neo-wrapper [class*="recharts-"] {
-    font-family: var(--font-jetbrains-mono) !important;
-    font-size: 10px;
+  /* 4. Benerin tabel di Recent Activity biar tebel */
+  .dashboard-neo-wrapper table {
+    border-collapse: collapse;
+  }
+  .dashboard-neo-wrapper th,
+  .dashboard-neo-wrapper td {
+    border-bottom: 2px solid #0A0A0A !important;
+  }
+
+  /* 5. Tooltip Chart Recharts biar kotak tebel */
+  .recharts-default-tooltip {
+    border: 2px solid #0A0A0A !important;
+    box-shadow: 4px 4px 0 0 #0A0A0A !important;
+    border-radius: 0 !important;
+    background-color: #fff !important;
+    font-family: var(--font-inter) !important;
   }
 }
 
@@ -106,4 +117,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
+    }
