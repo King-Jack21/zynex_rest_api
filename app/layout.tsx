@@ -8,14 +8,15 @@ import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+  // Ganti weight array jadi "variable" karena Space Grotesk tidak punya 900
+  weight: "variable", 
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"], // Gw tambahin 700 buat jaga-jaga
   variable: "--font-inter",
   display: "swap",
 });
