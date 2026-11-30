@@ -55,11 +55,12 @@ export default async function DashboardPage() {
     totalUsedAndRemaining > 0 ? Math.round((profile.usedRequests / totalUsedAndRemaining) * 100) : 0;
 
   return (
-    <div className="space-y-6 dashboard-neo-wrapper">
+    <div className="space-y-8">
+      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-black tracking-tight md:text-3xl">Overview</h1>
-          <p className="mt-1 text-sm text-muted">Ringkasan kuota, aktivitas, dan transaksi akunmu.</p>
+          <p className="mt-1 font-medium text-muted">Ringkasan kuota, aktivitas, dan transaksi akunmu.</p>
         </div>
         {!owner && profile.limit <= 0 && (
           <Link href="/pricing" className="btn-neo bg-accent-yellow px-4 py-2.5 text-sm">
@@ -68,28 +69,33 @@ export default async function DashboardPage() {
         )}
       </div>
 
+      {/* Stat Blocks - We override the component by wrapping it or relying on global css */}
       <StatBlocks items={stats} />
 
+      {/* Chart & Side Panel Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 border-2 border-ink bg-white shadow-neo p-0 overflow-hidden flex flex-col">
           <UsageChart data={days} />
         </div>
-        <div className="space-y-4 lg:col-span-4">
-          <ApiKeyPanel apiKey={profile.apiKey} role={profile.role} />
-          <div className="border-2 border-ink bg-white p-4 shadow-neo">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-heading font-bold uppercase tracking-wide text-muted">Pemakaian tercatat</span>
+        <div className="space-y-6 lg:col-span-4 flex flex-col">
+          <div className="border-2 border-ink bg-white shadow-neo p-0 overflow-hidden">
+            <ApiKeyPanel apiKey={profile.apiKey} role={profile.role} />
+          </div>
+          
+          <div className="border-2 border-ink bg-white p-4 shadow-neo flex-1">
+            <div className="flex items-center justify-between text-xs mb-3">
+              <span className="font-heading font-bold uppercase tracking-wide text-ink">Pemakaian tercatat</span>
               <span className="font-mono font-bold text-ink">{usageRatio}%</span>
             </div>
-            <div className="mt-2 h-3 overflow-hidden border-2 border-ink bg-canvas">
-              <div className="h-full bg-accent-yellow" style={{ width: `${Math.min(100, usageRatio)}%` }} />
+            <div className="h-3 overflow-hidden border-2 border-ink bg-white">
+              <div className="h-full bg-accent-yellow border-r-2 border-ink" style={{ width: `${Math.min(100, usageRatio)}%` }} />
             </div>
             {owner ? (
-              <p className="mt-3 text-xs font-bold text-success">
+              <p className="mt-4 text-xs font-bold text-success">
                 Upstream master key aktif — kuota lokal owner tidak terbatas.
               </p>
             ) : profile.limit <= 0 ? (
-              <div className="mt-3">
+              <div className="mt-4">
                 <p className="text-xs font-medium text-muted">Kuota habis. Beli paket untuk melanjutkan request.</p>
                 <Link href="/pricing" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">
                   <Gauge className="h-3.5 w-3.5" aria-hidden />
@@ -97,7 +103,7 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <p className="mt-3 text-xs font-medium text-muted">
+              <p className="mt-4 text-xs font-medium text-muted">
                 Sisa <strong className="text-ink">{formatNumber(profile.limit)}</strong> request berhasil tersedia.
               </p>
             )}
@@ -105,7 +111,10 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <RecentActivity logs={logs} />
+      {/* Recent Activity */}
+      <div className="border-2 border-ink bg-white shadow-neo p-0 overflow-hidden">
+        <RecentActivity logs={logs} />
+      </div>
     </div>
   );
-}
+      }
