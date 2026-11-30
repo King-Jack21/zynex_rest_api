@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Logo Zynex">
+  <rect x="8" y="8" width="46" height="46" fill="#0055FF"/>
+  <rect x="4" y="4" width="46" height="46" fill="#FFD700" stroke="#0A0A0A" stroke-width="3"/>
+  <path d="M17 16h30v8l-15 13 15 13v8H17v-8l15-13-15-13v-8z" fill="#0A0A0A"/>
+  <path d="M47 42l-6 8h5l-3 9 9-11h-5l4-6h-4z" fill="#0055FF" stroke="#0A0A0A" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
