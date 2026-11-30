@@ -1,3 +1,5 @@
+
+// app/dashboard/api-docs/page.tsx
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -18,14 +20,18 @@ export default async function ApiDocsPage() {
   if (!profile) redirect("/?signin=1");
 
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="font-display text-2xl font-black tracking-tight md:text-3xl">API Docs</h1>
-        <p className="mt-1 text-sm text-muted">
-          Katalog endpoint gateway. Pilih kategori, isi parameter, lalu jalankan langsung dari dashboard.
+    <div className="space-y-8 pb-10">
+      <header className="border-b-2 border-ink pb-4">
+        <h1 className="font-display text-3xl font-black tracking-tight md:text-4xl">
+          API <span className="bg-accent-yellow px-2 border-2 border-ink">Docs</span>
+        </h1>
+        <p className="mt-2 font-medium text-muted">
+          Katalog endpoint gateway. Pilih folder kategori, isi parameter, lalu jalankan langsung dari dashboard.
         </p>
       </header>
-      <Suspense fallback={<div className="h-64 animate-pulse border border-line bg-white" />}>
+      <Suspense fallback={
+        <div className="h-64 animate-pulse border-2 border-ink bg-canvas shadow-neo" />
+      }>
         <DocsShell endpoints={endpoints} apiKey={profile.apiKey} />
       </Suspense>
     </div>
