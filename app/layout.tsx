@@ -1,29 +1,36 @@
+// app/layout.tsx
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE } from "@/config/constants";
 import { env } from "@/lib/env";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  // Ganti weight array jadi "variable" karena Space Grotesk tidak punya 900
-  weight: "variable", 
+// Space Grotesk: bukan variable font, pake weight statis
+const spaceGrotesk = localFont({
+  src: [
+    { path: "../public/fonts/SpaceGrotesk-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/SpaceGrotesk-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/fonts/SpaceGrotesk-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../public/fonts/SpaceGrotesk-Bold.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"], // Gw tambahin 700 buat jaga-jaga
+// Inter: variable font (punya semua weight 100-900)
+const inter = localFont({
+  src: "../public/fonts/Inter-Variable.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+// JetBrains Mono: pake yang variable biar fleksibel
+const jetbrainsMono = localFont({
+  src: "../public/fonts/JetBrainsMono-Variable.woff2",
+  weight: "100 800",
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
