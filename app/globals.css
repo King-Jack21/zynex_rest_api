@@ -8,11 +8,11 @@
   }
 
   body {
-    @apply bg-canvas font-sans text-ink;
-    /* Background grid halus biar berasa blueprint */
+    @apply bg-paper font-sans text-ink;
+    /* Background grid halus ala blueprint */
     background-image: 
-      linear-gradient(to right, rgba(10, 10, 10, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(10, 10, 10, 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(10, 10, 10, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 10, 10, 0.04) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
@@ -58,54 +58,21 @@
   .input-dark {
     @apply w-full rounded-md border-2 border-ink bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2;
   }
-
-  /* =========================================
-     NEO-BRUTALISM DASHBOARD COMPONENTS OVERRIDE
-     ========================================= */
-  
-  /* 1. Paksa card putih di dalam dashboard punya border tebel & shadow */
-  .dashboard-neo-wrapper .bg-white {
-    @apply border-2 border-ink shadow-neo;
-  }
-
-  /* 2. Rombak StatBlocks. Asumsi lu pake grid/table bawaan. 
-        Kita paksa jadi 2 kolom grid dengan jarak, bukan nempel. */
-  .dashboard-neo-wrapper .grid {
-    gap: 1.5rem !important;
-  }
-  
-  /* 3. Rapihin header di dalam card biar gak nempel ke pinggir */
-  .dashboard-neo-wrapper .border-b {
-    border-bottom-width: 2px !important;
-    border-color: #0A0A0A !important;
-    background-color: #FAFAFA !important;
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-  }
-
-  /* 4. Benerin tabel di Recent Activity biar tebel */
-  .dashboard-neo-wrapper table {
-    border-collapse: collapse;
-  }
-  .dashboard-neo-wrapper th,
-  .dashboard-neo-wrapper td {
-    border-bottom: 2px solid #0A0A0A !important;
-  }
-
-  /* 5. Tooltip Chart Recharts biar kotak tebel */
-  .recharts-default-tooltip {
-    border: 2px solid #0A0A0A !important;
-    box-shadow: 4px 4px 0 0 #0A0A0A !important;
-    border-radius: 0 !important;
-    background-color: #fff !important;
-    font-family: var(--font-inter) !important;
-  }
 }
 
 /* Marquee: dua salinan item digeser -50% */
 .marquee-track {
   display: flex;
   width: max-content;
+}
+
+/* Recharts tooltip override biar kotak tebel */
+.recharts-default-tooltip {
+  border: 2px solid #0A0A0A !important;
+  box-shadow: 4px 4px 0 0 #0A0A0A !important;
+  border-radius: 0 !important;
+  background-color: #ffffff !important;
+  font-family: var(--font-inter) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,4 +84,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-    }
+}
