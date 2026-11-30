@@ -1,3 +1,4 @@
+// lib/redis.ts
 import { Redis } from "@upstash/redis";
 import { env } from "./env";
 import { KEYS } from "@/config/constants";
@@ -119,7 +120,7 @@ export async function markTransaction(id: string, patch: Partial<Transaction>): 
 }
 
 export async function listTransactions(email?: string): Promise<Transaction[]> {
-  const ids = await redis2.smembers<string>(KEYS.allTransactions);
+  const ids = (await redis2.smembers(KEYS.allTransactions)) as string[];
   const rows: Transaction[] = [];
   for (const id of ids) {
     const tx = await getTransaction(id);
@@ -136,7 +137,7 @@ export async function pushRequestLog(entry: RequestLogEntry): Promise<void> {
 }
 
 export async function getRequestLogs(email: string, limit = 25): Promise<RequestLogEntry[]> {
-  const rows = await redis2.lrange<string>(KEYS.requestLogs(email), 0, limit - 1);
+  const rows = (await redis2.lrange(KEYS.requestLogs(email), 0, limit - 1)) as string[];
   return rows.map((line) => JSON.parse(line) as RequestLogEntry);
 }
 
