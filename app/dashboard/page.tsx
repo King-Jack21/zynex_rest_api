@@ -1,3 +1,4 @@
+// app/dashboard/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -54,7 +55,7 @@ export default async function DashboardPage() {
     totalUsedAndRemaining > 0 ? Math.round((profile.usedRequests / totalUsedAndRemaining) * 100) : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 dashboard-neo-wrapper">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-black tracking-tight md:text-3xl">Overview</h1>
@@ -75,29 +76,29 @@ export default async function DashboardPage() {
         </div>
         <div className="space-y-4 lg:col-span-4">
           <ApiKeyPanel apiKey={profile.apiKey} role={profile.role} />
-          <div className="border border-line bg-white p-4">
+          <div className="border-2 border-ink bg-white p-4 shadow-neo">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium uppercase tracking-wide text-muted">Pemakaian tercatat</span>
-              <span className="font-mono text-muted">{usageRatio}%</span>
+              <span className="font-heading font-bold uppercase tracking-wide text-muted">Pemakaian tercatat</span>
+              <span className="font-mono font-bold text-ink">{usageRatio}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden bg-canvas">
-              <div className="h-2 bg-brand" style={{ width: `${Math.min(100, usageRatio)}%` }} />
+            <div className="mt-2 h-3 overflow-hidden border-2 border-ink bg-canvas">
+              <div className="h-full bg-accent-yellow" style={{ width: `${Math.min(100, usageRatio)}%` }} />
             </div>
             {owner ? (
-              <p className="mt-3 text-xs font-medium text-success">
+              <p className="mt-3 text-xs font-bold text-success">
                 Upstream master key aktif — kuota lokal owner tidak terbatas.
               </p>
             ) : profile.limit <= 0 ? (
               <div className="mt-3">
-                <p className="text-xs text-muted">Kuota habis. Beli paket untuk melanjutkan request.</p>
-                <Link href="/pricing" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+                <p className="text-xs font-medium text-muted">Kuota habis. Beli paket untuk melanjutkan request.</p>
+                <Link href="/pricing" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">
                   <Gauge className="h-3.5 w-3.5" aria-hidden />
                   Lihat paket tersedia
                 </Link>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-muted">
-                Sisa <strong>{formatNumber(profile.limit)}</strong> request berhasil tersedia.
+              <p className="mt-3 text-xs font-medium text-muted">
+                Sisa <strong className="text-ink">{formatNumber(profile.limit)}</strong> request berhasil tersedia.
               </p>
             )}
           </div>
@@ -107,4 +108,4 @@ export default async function DashboardPage() {
       <RecentActivity logs={logs} />
     </div>
   );
-              }
+}
