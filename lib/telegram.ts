@@ -1,3 +1,4 @@
+// lib/telegram.ts
 import { env } from "./env";
 
 export interface TelegramKeyboard {
@@ -53,7 +54,8 @@ export async function sendOwnerProofPhoto(
   form.append("caption", caption);
   form.append("parse_mode", "HTML");
   form.append("reply_markup", JSON.stringify(keyboard));
-  form.append("photo", new Blob([buffer], { type: "image/jpeg" }), "bukti-pembayaran.jpg");
+  const bytes = new Uint8Array(buffer);
+  form.append("photo", new Blob([bytes], { type: "image/jpeg" }), "bukti-pembayaran.jpg");
 
   const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`, {
     method: "POST",
@@ -79,4 +81,4 @@ export async function clearCallbackKeyboard(chatId: string | number, messageId: 
     message_id: messageId,
     reply_markup: { inline_keyboard: [] },
   });
-}
+    }
