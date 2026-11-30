@@ -1,5 +1,7 @@
+// lib/env.ts
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 /**
  * Fail-fast environment validation.
@@ -61,4 +63,5 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   },
   emptyStringAsUndefined: true,
+  skipValidation: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD,
 });
