@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none" role="img" aria-label="Logo combo ZY REST API">
+  <rect x="4" y="10" width="42" height="42" rx="8" fill="#0055FF"/>
+  <path d="M15 20h20v6l-9 7 9 7v6H15v-6l9-7-9-7v-6z" fill="#FFFFFF"/>
+  <text x="56" y="36" font-family="'Space Grotesk', sans-serif" font-weight="900" font-size="20" letter-spacing="1" fill="#0A0A0A">ZY REST API</text>
+  <text x="56" y="52" font-family="Inter, sans-serif" font-size="10" fill="#666666">gateway · bot tools · metered quota</text>
+</svg>
