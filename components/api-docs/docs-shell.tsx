@@ -23,7 +23,6 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
   const groupedEndpoints = useMemo(() => {
     let list = searchEndpoints(query);
     
-    // Kalo lagi search, kita buka semua folder yang ada hasilnya
     const groups: Record<string, { label: string; slug: string; items: ApiEndpoint[] }> = {};
     
     for (const ep of list) {
@@ -94,16 +93,20 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
+        /* DISINI PERUBAHANNYA: grid-cols-1 di HP, grid-cols-2 di desktop */
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 items-start">
           {groupedEndpoints.map((group) => {
             const isOpen = isSearching || openFolders[group.slug];
             return (
-              <div key={group.slug} className="border-2 border-ink bg-white shadow-neo overflow-hidden">
+              <div key={group.slug} className="border-2 border-ink bg-white shadow-neo overflow-hidden flex flex-col">
                 {/* Tombol Folder Header */}
                 <button
                   type="button"
                   onClick={() => toggleFolder(group.slug)}
-                  className="flex w-full items-center justify-between border-b-2 border-ink bg-canvas px-4 py-4 text-left hover:bg-accent-yellow transition-colors"
+                  className={cn(
+                    "flex w-full items-center justify-between border-b-2 border-ink px-4 py-4 text-left transition-colors",
+                    isOpen ? "bg-accent-yellow" : "bg-canvas hover:bg-accent-yellow"
+                  )}
                 >
                   <div className="flex items-center gap-3">
                     {isOpen ? (
@@ -127,7 +130,7 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
 
                 {/* List Endpoint di dalam Folder */}
                 {isOpen && (
-                  <div className="p-4 space-y-4 bg-white">
+                  <div className="p-4 space-y-4 bg-white flex-1">
                     {group.items.map((endpoint) => (
                       <EndpointCard key={endpoint.id} endpoint={endpoint} apiKey={apiKey} />
                     ))}
