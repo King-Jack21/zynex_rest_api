@@ -8,7 +8,11 @@
   }
 
   body {
-    @apply bg-paper font-sans text-ink;
+    @apply bg-canvas font-sans text-ink;
+    background-image: 
+      linear-gradient(to right, rgba(10, 10, 10, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 10, 10, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 
   ::selection {
@@ -43,15 +47,47 @@
 
   /* Dashboard primitives (minimal, developer-grade) */
   .th-cell {
-    @apply border-b border-line bg-canvas px-3 py-2 text-left font-heading text-xs font-bold uppercase tracking-wider text-muted;
+    @apply border-b-2 border-ink bg-canvas px-3 py-2 text-left font-heading text-xs font-bold uppercase tracking-wider text-muted;
   }
 
   .td-cell {
-    @apply border-b border-line px-3 py-2.5 text-sm;
+    @apply border-b-2 border-ink px-3 py-2.5 text-sm;
   }
 
   .input-dark {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand focus:outline-none;
+    @apply w-full rounded-md border-2 border-ink bg-white px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2;
+  }
+
+  /* =========================================
+     NEO-BRUTALISM DASHBOARD OVERRIDES
+     ========================================= */
+  
+  /* Force every top-level card inside the dashboard to have neo styles */
+  .dashboard-neo-wrapper > div > .card-neo,
+  .dashboard-neo-wrapper .grid > div > div,
+  .dashboard-neo-wrapper .grid > div > div > div {
+    /* We use direct child selectors to avoid breaking nested layouts */
+  }
+
+  .dashboard-neo-wrapper .border,
+  .dashboard-neo-wrapper .border-line,
+  .dashboard-neo-wrapper .border-b {
+    @apply border-ink;
+  }
+
+  /* Target component wrappers directly */
+  .dashboard-neo-wrapper .bg-white {
+    @apply border-2 border-ink shadow-neo rounded-sm;
+  }
+
+  .dashboard-neo-wrapper .bg-canvas {
+    @apply bg-white;
+  }
+
+  /* Specific fix for the chart and activity components */
+  .dashboard-neo-wrapper [class*="recharts-"] {
+    font-family: var(--font-jetbrains-mono) !important;
+    font-size: 10px;
   }
 }
 
