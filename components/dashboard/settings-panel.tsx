@@ -5,6 +5,7 @@ import { ExternalLink, KeyRound, RefreshCw, Trash2, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
+import { Tooltip } from "@/components/ui/tooltip"; // <-- TAMBAHAN IMPORT DISINI
 import { maskApiKey } from "@/lib/utils";
 import { SUPPORT_TELEGRAM_URL } from "@/config/constants";
 import type { UserProfile } from "@/types";
@@ -179,4 +180,4 @@ export function SettingsPanel({ profile }: { profile: UserProfile }) {
       </Modal>
     </div>
   );
-}
+  }
