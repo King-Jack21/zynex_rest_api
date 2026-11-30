@@ -55,66 +55,94 @@ export default async function DashboardPage() {
     totalUsedAndRemaining > 0 ? Math.round((profile.usedRequests / totalUsedAndRemaining) * 100) : 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-10">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-black tracking-tight md:text-3xl">Overview</h1>
-          <p className="mt-1 font-medium text-muted">Ringkasan kuota, aktivitas, dan transaksi akunmu.</p>
+          <h1 className="font-display text-3xl font-black tracking-tight md:text-4xl">Overview</h1>
+          <p className="mt-2 font-medium text-muted">Ringkasan kuota, aktivitas, dan transaksi akunmu.</p>
         </div>
         {!owner && profile.limit <= 0 && (
-          <Link href="/pricing" className="btn-neo bg-accent-yellow px-4 py-2.5 text-sm">
+          <Link href="/pricing" className="btn-neo bg-accent-yellow px-4 py-2.5 text-sm shadow-neo">
             Beli Paket
           </Link>
         )}
       </div>
 
-      {/* Stat Blocks - We override the component by wrapping it or relying on global css */}
+      {/* Stat Blocks Baru */}
       <StatBlocks items={stats} />
 
-      {/* Chart & Side Panel Grid */}
+      {/* Grid Chart & Side Panel */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8 border-2 border-ink bg-white shadow-neo p-0 overflow-hidden flex flex-col">
-          <UsageChart data={days} />
-        </div>
-        <div className="space-y-6 lg:col-span-4 flex flex-col">
-          <div className="border-2 border-ink bg-white shadow-neo p-0 overflow-hidden">
-            <ApiKeyPanel apiKey={profile.apiKey} role={profile.role} />
+        {/* Chart Card */}
+        <div className="lg:col-span-8 flex flex-col border-2 border-ink bg-white shadow-neo">
+          <div className="border-b-2 border-ink bg-accent-yellow px-4 py-3">
+            <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-ink">Request Activity</h2>
           </div>
-          
-          <div className="border-2 border-ink bg-white p-4 shadow-neo flex-1">
-            <div className="flex items-center justify-between text-xs mb-3">
-              <span className="font-heading font-bold uppercase tracking-wide text-ink">Pemakaian tercatat</span>
-              <span className="font-mono font-bold text-ink">{usageRatio}%</span>
+          <div className="p-4 flex-1">
+            <UsageChart data={days} />
+          </div>
+        </div>
+
+        {/* Side Panel */}
+        <div className="space-y-6 lg:col-span-4 flex flex-col">
+          {/* API Key Card */}
+          <div className="border-2 border-ink bg-white shadow-neo flex-1 flex flex-col">
+            <div className="border-b-2 border-ink bg-accent-purple px-4 py-3">
+              <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-white">API Key Aktif</h2>
             </div>
-            <div className="h-3 overflow-hidden border-2 border-ink bg-white">
-              <div className="h-full bg-accent-yellow border-r-2 border-ink" style={{ width: `${Math.min(100, usageRatio)}%` }} />
+            <div className="p-4 flex-1">
+              <ApiKeyPanel apiKey={profile.apiKey} role={profile.role} />
             </div>
-            {owner ? (
-              <p className="mt-4 text-xs font-bold text-success">
-                Upstream master key aktif — kuota lokal owner tidak terbatas.
-              </p>
-            ) : profile.limit <= 0 ? (
-              <div className="mt-4">
-                <p className="text-xs font-medium text-muted">Kuota habis. Beli paket untuk melanjutkan request.</p>
-                <Link href="/pricing" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">
-                  <Gauge className="h-3.5 w-3.5" aria-hidden />
-                  Lihat paket tersedia
-                </Link>
+          </div>
+
+          {/* Pemakaian Card */}
+          <div className="border-2 border-ink bg-white shadow-neo">
+            <div className="border-b-2 border-ink bg-ink px-4 py-3">
+              <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-white">Pemakaian Tercatat</h2>
+            </div>
+            <div className="p-4">
+              <div className="flex items-center justify-between text-xs mb-3">
+                <span className="font-heading font-bold uppercase tracking-wide text-muted">Total Persentase</span>
+                <span className="font-mono font-bold text-ink bg-accent-yellow px-2 py-0.5 border-2 border-ink">{usageRatio}%</span>
               </div>
-            ) : (
-              <p className="mt-4 text-xs font-medium text-muted">
-                Sisa <strong className="text-ink">{formatNumber(profile.limit)}</strong> request berhasil tersedia.
-              </p>
-            )}
+              <div className="h-4 overflow-hidden border-2 border-ink bg-white">
+                <div className="h-full bg-brand border-r-2 border-ink" style={{ width: `${Math.min(100, usageRatio)}%` }} />
+              </div>
+              {owner ? (
+                <p className="mt-4 text-xs font-bold text-ink bg-green-200 p-2 border-2 border-ink">
+                  Upstream master key aktif — kuota lokal owner tidak terbatas.
+                </p>
+              ) : profile.limit <= 0 ? (
+                <div className="mt-4 bg-red-200 p-2 border-2 border-ink">
+                  <p className="text-xs font-bold text-ink">Kuota habis. Beli paket untuk melanjutkan request.</p>
+                  <Link href="/pricing" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline">
+                    <Gauge className="h-3.5 w-3.5" aria-hidden />
+                    Lihat paket tersedia
+                  </Link>
+                </div>
+              ) : (
+                <p className="mt-4 text-xs font-medium text-muted">
+                  Sisa <strong className="text-ink bg-accent-yellow px-1 border border-ink">{formatNumber(profile.limit)}</strong> request berhasil tersedia.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Recent Activity */}
-      <div className="border-2 border-ink bg-white shadow-neo p-0 overflow-hidden">
-        <RecentActivity logs={logs} />
+      <div className="border-2 border-ink bg-white shadow-neo">
+        <div className="border-b-2 border-ink bg-brand px-4 py-3 flex justify-between items-center">
+          <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-white">Aktivitas Terbaru</h2>
+          <Link href="/dashboard/activity" className="text-xs font-bold text-white hover:underline">
+            Lihat semua
+          </Link>
+        </div>
+        <div className="p-0">
+          <RecentActivity logs={logs} />
+        </div>
       </div>
     </div>
   );
-      }
+}
