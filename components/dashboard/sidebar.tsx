@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Settings,
   X,
+  Mail,
   type LucideIcon,
 } from "lucide-react";
 import { DASHBOARD_NAV } from "@/config/constants";
@@ -20,6 +21,7 @@ const ICONS: Record<string, LucideIcon> = {
   "book-open": BookOpen,
   history: History,
   settings: Settings,
+  mail: Mail,
 };
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
