@@ -1,8 +1,9 @@
+// components/public/hero.tsx
 "use client";
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, Mail } from "lucide-react";
 
 const sampleResponse = `{
   "creator": "@neoxr.js",
@@ -43,6 +44,10 @@ export function Hero() {
             <Link href="/pricing" className="btn-neo bg-accent-yellow px-6 py-3">
               Mulai Sekarang
               <ArrowRight className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+            </Link>
+            <Link href="/tempmail" className="btn-neo bg-accent-purple px-6 py-3 text-white">
+              <Mail className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+              Temp Mail
             </Link>
             <Link href="/dashboard/api-docs" className="btn-neo bg-white px-6 py-3">
               <BookOpen className="h-4 w-4" strokeWidth={2.5} aria-hidden />
