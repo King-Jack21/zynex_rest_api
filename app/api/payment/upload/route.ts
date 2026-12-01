@@ -97,7 +97,7 @@ export async function POST(request: Request) {
       durationDays: pkg.durationDays,
       price: pkg.price,
       status: "PENDING",
-      proofRef: transactionId, // <--- TAMBAHIN INI BIAR FOTO MUNCUL
+      proofRef: transactionId, // <--- INI YANG BIKIN FOTO MUNCUL
       proofMime: file.type,
       createdAt: now,
       expiresAt: now + TX_EXPIRY_MS,
@@ -130,10 +130,9 @@ export async function POST(request: Request) {
   }
 }
 
-/** Cegah method lain masuk ke route unggah. */
 export async function GET() {
   return Response.json(
     { success: false, error: { code: "METHOD_NOT_ALLOWED", message: "Gunakan POST pada endpoint ini." } },
     { status: 405, headers: { Allow: "POST" } },
   );
-}
+      }
