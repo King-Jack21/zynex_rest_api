@@ -1,5 +1,5 @@
 {
-  "name": "zy-rest-api",
+  "name": "zy-rest-apis",
   "version": "1.0.0",
   "private": true,
   "description": "Zynex (ZY REST API) — production-grade REST API gateway reseller platform proxying Neoxr upstream.",
