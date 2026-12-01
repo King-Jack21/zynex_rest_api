@@ -1,4 +1,4 @@
-// components/dashboard/history-table.tsx
+// components/dashboard/history-table-v2.tsx
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -35,10 +35,16 @@ export function HistoryTable({ transactions, isOwner, userEmail }: HistoryTableP
   // State buat detail modal & verifikasi
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [imgError, setImgError] = useState(false); // State buat nangkep error gambar
 
   useEffect(() => {
     setPage(1);
   }, [query, status, showAllUsers]);
+
+  // Reset error gambar tiap ganti transaksi
+  useEffect(() => {
+    setImgError(false);
+  }, [selectedTx]);
 
   const filtered = useMemo(
     () =>
@@ -221,16 +227,19 @@ export function HistoryTable({ transactions, isOwner, userEmail }: HistoryTableP
             {/* Foto Bukti */}
             <div>
               <p className="mb-1 font-heading text-xs font-bold uppercase tracking-wider text-ink">Bukti Pembayaran</p>
-              <div className="border-2 border-ink bg-canvas p-1 shadow-neo-sm min-h-[200px] flex items-center justify-center">
-                {selectedTx.proofRef ? (
+              <div className="border-2 border-ink bg-canvas p-1 shadow-neo-sm min-h-[200px] flex items-center justify-center relative">
+                {selectedTx.proofRef && !imgError ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={`/api/payment/proof/${selectedTx.id}`}
                     alt="Bukti Pembayaran"
                     className="max-h-[40vh] w-full object-contain"
+                    onError={() => setImgError(true)}
                   />
                 ) : (
-                  <p className="text-xs font-bold text-muted">Tidak ada foto bukti.</p>
+                  <p className="text-xs font-bold text-danger p-4 text-center">
+                    {selectedTx.proofRef ? "Gagal memuat gambar. Pastikan API route berjalan atau transaksi ini dibuat setelah update." : "Tidak ada foto bukti."}
+                  </p>
                 )}
               </div>
             </div>
@@ -259,7 +268,7 @@ export function HistoryTable({ transactions, isOwner, userEmail }: HistoryTableP
               </div>
             )}
             
-            {/* Kalo user biasa & EXPIRED, munculin tombol klaim (bisa lo arahin ke telegram support) */}
+            {/* Kalo user biasa & EXPIRED, munculin tombol klaim */}
             {!isOwner && selectedTx.status === "EXPIRED" && (
                <div className="border-t-2 border-ink pt-4">
                   <a href="https://t.me/support" target="_blank" rel="noreferrer" className="btn-neo w-full bg-brand px-4 py-2 text-sm text-white shadow-neo-sm">
