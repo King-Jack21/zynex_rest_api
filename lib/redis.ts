@@ -137,8 +137,9 @@ export async function pushRequestLog(entry: RequestLogEntry): Promise<void> {
 }
 
 export async function getRequestLogs(email: string, limit = 25): Promise<RequestLogEntry[]> {
-  const rows = (await redis2.lrange(KEYS.requestLogs(email), 0, limit - 1)) as string[];
-  return rows.map((line) => JSON.parse(line) as RequestLogEntry);
+  // Upstash otomatis nge-parse JSON dari Redis. jangan di-JSON.parse lagi.
+  const rows = (await redis2.lrange<RequestLogEntry>(KEYS.requestLogs(email), 0, limit - 1)) ?? [];
+  return rows;
 }
 
 export async function consumeRateLimit(
