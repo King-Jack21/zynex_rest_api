@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getProfile, listTransactions } from "@/lib/redis";
-import { HistoryTable } from "@/components/dashboard/history-table";
+import { HistoryTable } from "@/components/dashboard/history-table-v2";
 
 export const metadata: Metadata = {
   title: "Riwayat Transaksi",
