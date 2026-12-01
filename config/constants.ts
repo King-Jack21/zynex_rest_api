@@ -64,28 +64,16 @@ export const TX_META: Record<
 /* ------------------------------------------------------------------ */
 
 export const KEYS = {
-  /** Redis 1 — HSET: profil pengguna. */
   userProfile: (email: string) => `user:${email}`,
-  /** Redis 1 — SET: semua API key aktif. */
   apiKeySet: "api_keys",
-  /** Redis 1 — HSET: indeks key -> email. */
   apiKeyIndex: (apiKey: string) => `key:${apiKey}`,
-
-  /** Redis 2 — HSET: satu transaksi. */
   transaction: (id: string) => `trx:${id}`,
-  /** Redis 2 — SET: id transaksi PENDING (menunggu approval). */
   pendingTransactions: "trx:pending",
-  /** Redis 2 — SET: semua id transaksi (untuk listing & dashboard owner). */
   allTransactions: "trx:all",
-  /** Redis 2 — LIST: log request per pengguna (newest first). */
   requestLogs: (email: string) => `logs:${email}`,
-  /** Redis 2 — LIST: log request global. */
   globalLogs: "logs:global",
-  /** Redis 2 — string: state percakapan Telegram owner. */
   telegramState: (chatId: string | number) => `tg:state:${chatId}`,
-  /** Redis 2 — string: penghitung rate limit per bucket. */
   rateLimit: (bucket: string) => `rl:${bucket}`,
-  /** Redis 2 — LIST: notifikasi per email. */
   notifications: (email: string) => `notif:${email}`,
 } as const;
 
@@ -108,6 +96,7 @@ export const RATE_LIMITS = {
   paymentUpload: { windowSec: 60, max: 5, label: "payment-upload" },
   telegramWebhook: { windowSec: 60, max: 60, label: "telegram-webhook" },
   proxy: { windowSec: 60, max: 120, label: "proxy" },
+  tempmailCreate: { windowSec: 86400, max: 5, label: "tempmail-create" },
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -119,16 +108,17 @@ export const PUBLIC_NAV = [
   { label: "Fitur", href: "/#fitur" },
   { label: "Cara Kerja", href: "/#cara-kerja" },
   { label: "Harga", href: "/pricing" },
+  { label: "Temp Mail", href: "/tempmail" }, // Baru
 ] as const;
 
 export const DASHBOARD_NAV = [
   { title: "Overview", href: "/dashboard", icon: "layout-dashboard", exact: true },
   { title: "API Docs", href: "/dashboard/api-docs", icon: "book-open", exact: false },
+  { title: "Temp Mail", href: "/dashboard/tempmail", icon: "mail", exact: false }, // Baru
   { title: "Riwayat", href: "/dashboard/history", icon: "history", exact: false },
   { title: "Pengaturan", href: "/dashboard/settings", icon: "settings", exact: false },
 ] as const;
 
-/** Endpoint names shown on the public marquee strip. */
 export const MARQUEE_ITEMS = [
   "ai-detector",
   "aio",
@@ -146,6 +136,4 @@ export const MARQUEE_ITEMS = [
   "cek-ongkir",
 ];
 
-/** Owner Telegram contact (used by the settings danger zone). */
 export const SUPPORT_TELEGRAM_URL = "https://t.me/zynex_proo";
-  
