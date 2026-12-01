@@ -13,10 +13,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (!profile) redirect("/?signin=1");
 
   return (
-    // Hapus bg-canvas biar grid body kelihatan
     <div className="min-h-screen">
       <Sidebar />
-      <div className="md:pl-60">
+      <div className="md:pl-64">
         <Topbar
           notifications={[]}
           userName={profile.name}
