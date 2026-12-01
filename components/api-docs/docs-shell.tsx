@@ -37,7 +37,7 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
     return Object.values(groups);
   }, [query]);
 
-  // Kalo lagi nyari, matiin folder aktif biar hasil search langsung keliatan semua
+  // Kalo lagi nyari, matiin folder aktif biar hasil search langsung keliatan
   useEffect(() => {
     if (query.length > 0) setActiveFolder(null);
   }, [query]);
@@ -49,11 +49,14 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
       return folder ? folder.items : [];
     }
     if (query.length > 0) {
-      // Kalo gak milih folder tapi lagi nyari, tampilin semua hasil search
       return groupedEndpoints.flatMap((f) => f.items);
     }
     return [];
   }, [activeFolder, groupedEndpoints, query]);
+
+  const activeFolderName = useMemo(() => {
+    return groupedEndpoints.find((f) => f.slug === activeFolder)?.label;
+  }, [activeFolder, groupedEndpoints]);
 
   return (
     <div className="space-y-6">
@@ -86,43 +89,51 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
       </div>
 
       {/* PANEL ATAS: Tempat Endpoint Muncul */}
-      {(activeFolder || query.length > 0) && (
-        <div className="space-y-4 border-2 border-ink bg-canvas p-4 shadow-neo">
-          <div className="flex items-center justify-between border-b-2 border-ink pb-2">
-            <h2 className="font-display text-xl font-black uppercase">
-              {activeFolder 
-                ? `Folder: ${groupedEndpoints.find(f => f.slug === activeFolder)?.label}` 
-                : "Hasil Pencarian"}
-            </h2>
-            {activeFolder && (
-              <button
-                onClick={() => setActiveFolder(null)}
-                className="btn-neo flex items-center gap-1 bg-white px-3 py-1.5 text-xs shadow-neo-sm"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" /> Kembali
-              </button>
+      <div
+        className={cn(
+          "grid transition-all duration-300 ease-in-out",
+          (activeFolder || query.length > 0)
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="border-2 border-ink bg-canvas p-4 shadow-neo mb-2">
+            <div className="flex items-center justify-between border-b-2 border-ink pb-3 mb-4">
+              <h2 className="font-display text-lg font-black uppercase md:text-xl">
+                {activeFolder
+                  ? `Folder: ${activeFolderName}`
+                  : "Hasil Pencarian"}
+              </h2>
+              {activeFolder && (
+                <button
+                  onClick={() => setActiveFolder(null)}
+                  className="btn-neo flex items-center gap-1 bg-white px-3 py-1.5 text-xs shadow-neo-sm"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Kembali
+                </button>
+              )}
+            </div>
+
+            {activeEndpoints.length === 0 ? (
+              <div className="flex flex-col items-center py-10 text-center">
+                <BookOpen className="h-8 w-8 text-muted" />
+                <p className="mt-2 text-sm font-bold">Tidak ada endpoint.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {activeEndpoints.map((endpoint) => (
+                  <EndpointCard key={endpoint.id} endpoint={endpoint} apiKey={apiKey} />
+                ))}
+              </div>
             )}
           </div>
-          
-          {activeEndpoints.length === 0 ? (
-            <div className="flex flex-col items-center py-10 text-center">
-              <BookOpen className="h-8 w-8 text-muted" />
-              <p className="mt-2 text-sm font-bold">Tidak ada endpoint.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {activeEndpoints.map((endpoint) => (
-                <EndpointCard key={endpoint.id} endpoint={endpoint} apiKey={apiKey} />
-              ))}
-            </div>
-          )}
         </div>
-      )}
+      </div>
 
-      {/* PANEL BAWAH: Grid Folder Persegi */}
-      {/* Sembunyiin folder kalo user lagi nyari biar fokus ke hasil */}
+      {/* PANEL BAWAH: Grid Folder Persegi (Maksimal 2 Kolom) */}
       {query.length === 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 md:gap-6">
           {groupedEndpoints.map((group) => {
             const isActive = activeFolder === group.slug;
             return (
@@ -130,15 +141,20 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
                 key={group.slug}
                 onClick={() => setActiveFolder(isActive ? null : group.slug)}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-2 border-2 border-ink p-4 text-center transition-all aspect-square shadow-neo hover:-translate-y-1 hover:shadow-neo-lg",
+                  "group flex flex-col items-center justify-center gap-2 border-2 border-ink p-4 text-center transition-all duration-150 aspect-square shadow-neo hover:-translate-y-1 hover:shadow-neo-lg",
                   isActive ? "bg-accent-yellow" : "bg-white hover:bg-accent-yellow"
                 )}
               >
-                <Folder className={cn("h-8 w-8", isActive ? "text-ink" : "text-muted")} />
-                <h3 className="font-heading text-xs font-black uppercase leading-tight tracking-wider text-ink">
+                <Folder
+                  className={cn(
+                    "h-10 w-10 transition-transform duration-300 group-hover:scale-110",
+                    isActive ? "text-ink" : "text-muted group-hover:text-ink"
+                  )}
+                />
+                <h3 className="font-heading text-xs font-black uppercase leading-tight tracking-wider text-ink md:text-sm">
                   {group.label}
                 </h3>
-                <span className="border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold shadow-neo-sm">
+                <span className="border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold shadow-neo-sm group-hover:bg-accent-purple group-hover:text-white transition-colors">
                   {group.items.length} API
                 </span>
               </button>
@@ -147,7 +163,7 @@ export function DocsShell({ endpoints, apiKey }: DocsShellProps) {
         </div>
       )}
 
-      {/* Kalo kosong sama sekali (gak ada folder & gak ada hasil search) */}
+      {/* Kalo kosong sama sekali */}
       {groupedEndpoints.length === 0 && query.length > 0 && (
          <div className="flex flex-col items-center border-2 border-ink bg-white px-4 py-16 text-center shadow-neo">
           <BookOpen className="h-10 w-10 text-muted" strokeWidth={1.5} />
