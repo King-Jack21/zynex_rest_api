@@ -1,3 +1,4 @@
+// lib/validators.ts
 import { z } from "zod";
 import { getPackageById } from "@/config/pricing";
 import { API_KEY_PREFIX, PROOF_MAX_BYTES } from "@/config/constants";
@@ -38,7 +39,8 @@ export const proxyQuerySchema = z
 export const telegramCallbackSchema = z.object({
   callback_query: z.object({
     id: z.string().min(1),
-    data: z.string().regex(/^(approve|reject):trx_\d+_[a-z0-9]{6}$/, "Format aksi tidak valid."),
+    // FIX: Longgarin regex-nya. Cukup pastiin dia diawali 'approve:' atau 'reject:'
+    data: z.string().regex(/^(approve|reject):.+$/, "Format aksi tidak valid."),
     message: z
       .object({
         chat: z.object({ id: z.union([z.string(), z.number()]) }),
