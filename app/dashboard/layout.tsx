@@ -1,3 +1,4 @@
+// app/dashboard/layout.tsx
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -12,7 +13,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (!profile) redirect("/?signin=1");
 
   return (
-    <div className="min-h-screen bg-canvas">
+    // Hapus bg-canvas biar grid body kelihatan
+    <div className="min-h-screen">
       <Sidebar />
       <div className="md:pl-60">
         <Topbar
