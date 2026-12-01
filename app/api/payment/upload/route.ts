@@ -1,3 +1,4 @@
+// app/api/payment/upload/route.ts
 import { auth } from "@/lib/auth";
 import { getPackageById } from "@/config/pricing";
 import { paymentUploadSchema, PROOF_LIMITS } from "@/lib/validators";
@@ -96,6 +97,7 @@ export async function POST(request: Request) {
       durationDays: pkg.durationDays,
       price: pkg.price,
       status: "PENDING",
+      proofRef: transactionId, // <--- TAMBAHIN INI BIAR FOTO MUNCUL
       proofMime: file.type,
       createdAt: now,
       expiresAt: now + TX_EXPIRY_MS,
