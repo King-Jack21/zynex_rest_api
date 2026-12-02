@@ -1,4 +1,3 @@
-// app/tempmail/layout.tsx
 import type { ReactNode } from "react";
 import { Navbar } from "@/components/public/navbar";
 import { Footer } from "@/components/public/footer";
