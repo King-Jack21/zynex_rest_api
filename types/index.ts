@@ -1,3 +1,4 @@
+// types/index.ts
 import type { DefaultSession } from "next-auth";
 
 /* ------------------------------------------------------------------ */
@@ -159,4 +160,35 @@ export interface SessionUserProfile {
 
 export interface AppSession extends DefaultSession {
   user?: SessionUserProfile;
+}
+
+/* ------------------------------------------------------------------ */
+/* Temp Mail                                                           */
+/* ------------------------------------------------------------------ */
+
+export interface TempMailInbox {
+  id: string;
+  email: string;
+  token: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+export interface TempMailAttachment {
+  filename: string;
+  contentType: string;
+  size: number;
+  content?: string;
+}
+
+export interface TempMailMessage {
+  id: string;
+  inboxId: string;
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  receivedAt: number;
+  attachments: TempMailAttachment[];
   }
